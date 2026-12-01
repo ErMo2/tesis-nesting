@@ -19,6 +19,16 @@ public class HybridResult {
     public double utilizationPct;
     public long elapsedMs;
     public String algo;
+    public long baseSeed;
+    public double singleGraspArea, singleGraspUtilizationPct, singleGraspYMax;
+    public int singleGraspCount;
+    public long singleGraspMs;
+    public double bestGraspArea, bestGraspUtilizationPct, bestGraspYMax;
+    public int bestGraspCount;
+    public double memeticArea, memeticUtilizationPct, memeticYMax;
+    public int memeticCount;
+    public long graspStageMs, memeticStageMs;
+    public int invalidRemoved; // piezas descartadas al validar resultados intermedios
 }
 
 

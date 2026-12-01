@@ -22,8 +22,8 @@ import java.util.*;
 public class HybridGraspMemeticPlacer {
 
     // ===================== Config Híbrido =====================
-    private static final int    GRASP_SEEDS       = 8;          // # de corridas GRASP (PRUEBA RÁPIDA: reducido de 5 a 3)
-    private static final long   MEMETIC_TIME_MS   = 120_000L;    // tiempo máx. memético (ms) (PRUEBA RÁPIDA: 30 seg)
+    private static final int    GRASP_SEEDS       = 8;          // valor de referencia del capítulo 10
+    private static final long   MEMETIC_TIME_MS   = 120_000L;    // límite del memético en ms
     private static final double GRASP_ALPHA        = -1;       // Parámetro α de GRASP (-1 = modo compatibilidad, 0-1 = modo clásico)
     private static final String LOG_DIR           = "out";
     private static final String LOG_FILE          = LOG_DIR + File.separator + "LogHybrid.log";
@@ -55,13 +55,25 @@ public class HybridGraspMemeticPlacer {
                                              long memeticTimeMs,
                                              double graspAlpha,
                                              String logFile) throws Exception {
+        return placeWithStats(sheet, parts, graspSeeds, memeticTimeMs, graspAlpha, logFile, System.nanoTime());
+    }
+
+    /** Semilla explícita, necesaria para reproducir el experimento completo. */
+    public static HybridResult placeWithStats(Polygon sheet,
+                                             List<PartSpec> parts,
+                                             int graspSeeds,
+                                             long memeticTimeMs,
+                                             double graspAlpha,
+                                             String logFile,
+                                             long seed0) throws Exception {
         Objects.requireNonNull(sheet, "sheet no puede ser null");
         Objects.requireNonNull(parts, "parts no puede ser null");
+        if (graspSeeds < 1) throw new IllegalArgumentException("graspSeeds debe ser >= 1");
+        if (memeticTimeMs < 1) throw new IllegalArgumentException("memeticTimeMs debe ser >= 1");
         new File(LOG_DIR).mkdirs();
         final int TOTAL_PARTS = parts.stream()
         .mapToInt(p -> Math.max(1, p.qty))
         .sum();
-        long seed0 = System.nanoTime();
         long t0 = System.currentTimeMillis();
 
         try (PrintStream log = openLog(logFile)) {
@@ -75,6 +87,7 @@ public class HybridGraspMemeticPlacer {
             // ============= 1) Multi-GRASP: generar población semilla ============
             List<List<PlacedPart>> seedPopulation = new ArrayList<>();
             List<Stats> graspStatsList = new ArrayList<>();
+            int invalidRemoved = 0;
 
             for (int i = 0; i < graspSeeds; i++) {
                 long seed = seed0 + i;
@@ -83,15 +96,23 @@ public class HybridGraspMemeticPlacer {
                 List<PlacedPart> sol = HybridGrasp.place(sheet, new ArrayList<>(parts), seed, graspAlpha);
                 long tg1 = System.currentTimeMillis();
 
+                List<PlacedPart> clean = PlacementValidator.sanitize(sheet, PlacementValidator.index(parts), sol);
+                if (sol != null && clean.size() != sol.size()) {
+                    int rejected = sol.size() - clean.size();
+                    invalidRemoved += rejected;
+                    line(log, "WARN | GRASP seed " + i + ": descartadas " + rejected + " piezas no factibles");
+                }
                 Stats s = evalSolution("GRASP seed " + String.format("%02d", i),
-                       sheet, TOTAL_PARTS, sol, tg1 - tg0, seed);
+                       sheet, TOTAL_PARTS, clean, tg1 - tg0, seed);
                 graspStatsList.add(s);
                 printStats(log, s);
 
-                if (sol != null && !sol.isEmpty()) {
-                    seedPopulation.add(sanitizeSolution(sheet, sol));
+                if (!clean.isEmpty()) {
+                    seedPopulation.add(clean);
                 }
             }
+
+            long graspStageMs = System.currentTimeMillis() - t0;
 
             // Si por algún motivo no hubo ninguna sol válida, retornamos la mejor de GRASP (o vacío)
             if (seedPopulation.isEmpty()) {
@@ -134,6 +155,21 @@ public class HybridGraspMemeticPlacer {
                     result.elapsedMs = System.currentTimeMillis() - t0;
                     result.algo = "EMPTY";
                 }
+                result.baseSeed = seed0;
+                result.invalidRemoved = invalidRemoved;
+                result.graspStageMs = graspStageMs;
+                if (bestG != null) {
+                    result.bestGraspArea = bestG.areaPlaced;
+                    result.bestGraspUtilizationPct = bestG.utilizationPct;
+                    result.bestGraspCount = bestG.placedCount;
+                    result.bestGraspYMax = bestG.yMax;
+                    Stats firstG = graspStatsList.get(0);
+                    result.singleGraspArea = firstG.areaPlaced;
+                    result.singleGraspUtilizationPct = firstG.utilizationPct;
+                    result.singleGraspCount = firstG.placedCount;
+                    result.singleGraspYMax = firstG.yMax;
+                    result.singleGraspMs = firstG.elapsedMs;
+                }
                 return result;
             }
 
@@ -150,7 +186,13 @@ public class HybridGraspMemeticPlacer {
             );
             long tm1 = System.currentTimeMillis();
 
-            Stats memStats = evalSolution("HYB-MEM", sheet, TOTAL_PARTS, improved, tm1 - tm0, seed0 + 777);
+            List<PlacedPart> validMem = PlacementValidator.sanitize(sheet, PlacementValidator.index(parts), improved);
+            if (improved != null && improved.size() != validMem.size()) {
+                int rejected = improved.size() - validMem.size();
+                invalidRemoved += rejected;
+                line(log, "WARN | Memético descartó " + rejected + " piezas inválidas");
+            }
+            Stats memStats = evalSolution("HYB-MEM", sheet, TOTAL_PARTS, validMem, tm1 - tm0, seed0 + 777);
             printStats(log, memStats);
 
             // ============= 3) Seleccionar resultado final =======================
@@ -182,6 +224,24 @@ public class HybridGraspMemeticPlacer {
             result.utilizationPct = finalStats.utilizationPct;
             result.elapsedMs = totalMs;
             result.algo = finalStats.algo;
+            result.baseSeed = seed0;
+            result.invalidRemoved = invalidRemoved;
+            result.bestGraspArea = bestGrasp.areaPlaced;
+            result.bestGraspUtilizationPct = bestGrasp.utilizationPct;
+            result.bestGraspCount = bestGrasp.placedCount;
+            result.bestGraspYMax = bestGrasp.yMax;
+            result.graspStageMs = graspStageMs;
+            result.memeticArea = memStats.areaPlaced;
+            result.memeticUtilizationPct = memStats.utilizationPct;
+            result.memeticCount = memStats.placedCount;
+            result.memeticYMax = memStats.yMax;
+            result.memeticStageMs = tm1 - tm0;
+            Stats firstG = graspStatsList.get(0);
+            result.singleGraspArea = firstG.areaPlaced;
+            result.singleGraspUtilizationPct = firstG.utilizationPct;
+            result.singleGraspCount = firstG.placedCount;
+            result.singleGraspYMax = firstG.yMax;
+            result.singleGraspMs = firstG.elapsedMs;
             return result;
         }
     }
@@ -212,102 +272,7 @@ public class HybridGraspMemeticPlacer {
                                          long memeticTimeMs,
                                          double graspAlpha,
                                          String logFile) throws Exception {
-        
-        Objects.requireNonNull(sheet, "sheet no puede ser null");
-        Objects.requireNonNull(parts, "parts no puede ser null");
-        new File(LOG_DIR).mkdirs();
-        final int TOTAL_PARTS = parts.stream()
-        .mapToInt(p -> Math.max(1, p.qty))   // suma todos los qty, usa 1 si es 0
-        .sum();
-        long seed0 = System.nanoTime();
-        long t0 = System.currentTimeMillis();
-
-        try (PrintStream log = openLog(logFile)) {
-
-            head(log, "==== HYB GRASP→MEMETIC | START ====");
-            line(log, "CFG | GRASP_SEEDS=" + graspSeeds + "  MEMETIC_TIME_MS=" + memeticTimeMs + "  GRASP_ALPHA=" + graspAlpha);
-            line(log, "CFG | seed0=" + seed0 + "  parts=" + parts.size());
-            
-            
-            
-            // ============= 1) Multi-GRASP: generar población semilla ============
-            List<List<PlacedPart>> seedPopulation = new ArrayList<>();
-            List<Stats> graspStatsList = new ArrayList<>();
-
-            for (int i = 0; i < graspSeeds; i++) {
-                long seed = seed0 + i;
-                long tg0 = System.currentTimeMillis();
-                line(log, "GRASP seed " + String.format("%02d", i) + " (seed=" + seed + ", alpha=" + graspAlpha + ") | start");
-                List<PlacedPart> sol = HybridGrasp.place(sheet, new ArrayList<>(parts), seed, graspAlpha);
-                long tg1 = System.currentTimeMillis();
-
-                Stats s = evalSolution("GRASP seed " + String.format("%02d", i),
-                       sheet, TOTAL_PARTS, sol, tg1 - tg0, seed);
-                graspStatsList.add(s);
-                printStats(log, s);
-
-                if (sol != null && !sol.isEmpty()) {
-                    // sanitizar para asegurar validez antes de inyectar
-                    seedPopulation.add(sanitizeSolution(sheet, sol));
-                }
-            }
-
-            // Si por algún motivo no hubo ninguna sol válida, retornamos la mejor de GRASP (o vacío)
-            if (seedPopulation.isEmpty()) {
-                line(log, "WARN | No hubo soluciones válidas de GRASP para inyectar al memético. Devolviendo la mejor de GRASP (si existe).");
-                Stats bestG = bestOf(graspStatsList);
-                summary(log, "RESUMEN FINAL (HYBRID - solo GRASP)");
-                if (bestG != null) {
-                    renderSummary(log, TOTAL_PARTS, bestG, System.currentTimeMillis() - t0);
-                    dash(log);
-                    line(log, "BEST | GRASP-only | colocadas=" + bestG.placedCount +
-                               " | area=" + DF3.format(bestG.areaPlaced) +
-                               " | yMax=" + DF3.format(bestG.yMax));
-                    dash(log);
-                    return bestG.solution != null ? bestG.solution : Collections.emptyList();
-                } else {
-                    dash(log);
-                    line(log, "BEST | vacío (no se pudo colocar nada)");
-                    dash(log);
-                    return Collections.emptyList();
-                }
-            }
-
-            // ============= 2) Memético: refinar población semilla ===============
-            line(log, "MEMETIC | improveFromPopulation | start");
-            long tm0 = System.currentTimeMillis();
-            List<PlacedPart> improved = HybridMemetic.improveFromPopulation(
-                    sheet,
-                    parts,
-                    seedPopulation,
-                    logFile,           // mismo log del híbrido
-                    memeticTimeMs,
-                    seed0 + 777       // semilla distinta para el memético
-            );
-            long tm1 = System.currentTimeMillis();
-
-            Stats memStats = evalSolution("HYB-MEM", sheet, TOTAL_PARTS, improved, tm1 - tm0, seed0 + 777);
-            printStats(log, memStats);
-
-            // ============= 3) Seleccionar resultado final =======================
-            // Compara mejor de GRASP vs mejor Memético (por si GRASP fue mejor)
-            Stats bestGrasp = bestOf(graspStatsList);
-            Stats finalStats = (compare(memStats, bestGrasp) < 0) ? memStats : bestGrasp;
-            List<PlacedPart> finalSol = finalStats.solution;
-
-            // ============= 4) Resumen final en el formato solicitado ============
-            long totalMs = System.currentTimeMillis() - t0;
-            summary(log, "RESUMEN FINAL (HYBRID)");
-            renderSummary(log, TOTAL_PARTS, finalStats, totalMs);
-            dash(log);
-            line(log, "BEST | " + finalStats.algo +
-                       " | colocadas=" + finalStats.placedCount +
-                       " | area=" + DF3.format(finalStats.areaPlaced) +
-                       " | yMax=" + DF3.format(finalStats.yMax));
-            dash(log);
-
-            return (finalSol != null) ? finalSol : Collections.emptyList();
-        }
+        return placeWithStats(sheet, parts, graspSeeds, memeticTimeMs, graspAlpha, logFile).solution;
     }
 
     // ===================== Métricas / evaluación =====================
@@ -374,37 +339,6 @@ public class HybridGraspMemeticPlacer {
         Stats best = null;
         for (Stats s : list) if (compare(s, best) < 0) best = s;
         return best;
-    }
-
-    // ===================== Saneamiento de soluciones (no solapes) =====================
-
-    private static List<PlacedPart> sanitizeSolution(Polygon sheet, List<PlacedPart> sol) {
-        if (sol == null || sol.isEmpty()) return Collections.emptyList();
-        List<PlacedPart> out = new ArrayList<>();
-        Geometry acc = null;
-        for (PlacedPart p : sol) {
-            if (p == null || p.polyPlaced == null || p.polyPlaced.isEmpty()) continue;
-            if (!p.polyPlaced.within(sheet)) continue;
-            if (acc == null) {
-                acc = p.polyPlaced;
-                out.add(clonePlaced(p));
-            } else if (!p.polyPlaced.intersects(acc)) {
-                out.add(clonePlaced(p));
-                acc = UnaryUnionOp.union(Arrays.asList(acc, p.polyPlaced));
-            }
-        }
-        return out;
-    }
-
-    private static PlacedPart clonePlaced(PlacedPart p) {
-        PlacedPart q = new PlacedPart();
-        q.id = p.id;
-        q.polyPlaced = (p.polyPlaced != null) ? (Geometry) p.polyPlaced.copy() : null;
-        q.angleDeg = p.angleDeg;
-        q.mirrored = p.mirrored;
-        q.dx = p.dx;
-        q.dy = p.dy;
-        return q;
     }
 
     // ===================== Logging helpers =====================

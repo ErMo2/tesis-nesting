@@ -1,0 +1,45 @@
+diff --git a/src/main/java/org/tesis/nesting/GeomUtils.java b/src/main/java/org/tesis/nesting/GeomUtils.java
+--- a/src/main/java/org/tesis/nesting/GeomUtils.java
++++ b/src/main/java/org/tesis/nesting/GeomUtils.java
+@@ -10,15 +10,34 @@
+ 
+     // construye el polígono de la plancha a partir de las filas con entidad SHEET
+     static Polygon buildSheet(List<VertexRow> rows, GeometryFactory gf) {
+-        Map<String, List<VertexRow>> g = rows.stream()
++        Map<String, List<VertexRow>> outer = rows.stream()
+                 .filter(r -> "SHEET".equalsIgnoreCase(r.entityType) && r.ring == 0)
+                 .collect(Collectors.groupingBy(r -> r.entityId));
+-        if (g.isEmpty()) return null;
+-        String sheetId = g.keySet().iterator().next();
+-        List<VertexRow> pts = g.get(sheetId);
+-        pts.sort(Comparator.comparingInt(r -> r.pointIdx));
+-        LinearRing shell = gf.createLinearRing(toClosedCoords(pts));
+-        return gf.createPolygon(shell);
++        if (outer.size() != 1) {
++            throw new IllegalArgumentException("Se requiere exactamente una plancha SHEET; encontradas: " + outer.size());
++        }
++        String id = outer.keySet().iterator().next();
++        List<VertexRow> shellRows = outer.get(id);
++        shellRows.sort(Comparator.comparingInt(r -> r.pointIdx));
++        LinearRing shell = gf.createLinearRing(toClosedCoords(shellRows));
++        Geometry remaining = gf.createPolygon(shell);
++        if (!remaining.isValid()) throw new IllegalArgumentException("Contorno exterior no válido");
++        Map<Integer, List<VertexRow>> holesMap = rows.stream()
++                .filter(r -> "SHEET".equalsIgnoreCase(r.entityType) && id.equals(r.entityId) && r.ring > 0)
++                .collect(Collectors.groupingBy(r -> r.ring));
++        // Restar las zonas excluidas; también soporta exclusiones que cruzan el borde.
++        for (Integer ring : new TreeSet<>(holesMap.keySet())) {
++            List<VertexRow> h = holesMap.get(ring);
++            h.sort(Comparator.comparingInt(r -> r.pointIdx));
++            Geometry exclusion = gf.createPolygon(gf.createLinearRing(toClosedCoords(h)));
++            if (!exclusion.isValid()) throw new IllegalArgumentException("SHEET ring=" + ring + " inválido");
++            remaining = remaining.difference(exclusion);
++        }
++        if (!(remaining instanceof Polygon result) || !result.isValid()
++                || result.isEmpty() || result.getArea() <= 0) {
++            throw new IllegalArgumentException("SHEET excluido genera MultiPolygon o geometría inválida; requiere otro modelo");
++        }
++        return result;
+     }
+ 
+     // construye la lista de piezas (PartSpec) a partir de las filas con entidad PART

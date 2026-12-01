@@ -1,0 +1,172 @@
+18:46:02.599 | ------------------------------
+18:46:02.599 | ==== HYB GRASP→MEMETIC | START ====
+18:46:02.599 | CFG | GRASP_SEEDS=8  MEMETIC_TIME_MS=120000  GRASP_ALPHA=-1.0
+18:46:02.599 | CFG | seed0=20661134  parts=7
+18:46:02.599 | GRASP seed 00 (seed=20661134, alpha=-1.0) | start
+18:47:02.627 | WARN | GRASP seed 0: descartadas 2 piezas no factibles
+18:47:02.627 | ------------------------------
+18:47:02.627 | RESUMEN (GRASP seed 00)
+18:47:02.627 | Seed               : 20661134
+18:47:02.627 | Piezas a posicionar: 46
+18:47:02.627 | Piezas colocadas   : 15
+18:47:02.627 | % aprovechamiento  : 42.782 %
+18:47:02.627 | Área colocada      : 277,750.000
+18:47:02.627 | Área plancha       : 649,222.000
+18:47:02.637 | Área desperdiciada : 371,472.000
+18:47:02.637 | Ymax               : 573.832
+18:47:02.637 | Tiempo GRASP seed 00     : 60028 ms (60.028 s)
+18:47:02.637 | ------------------------------
+18:47:02.637 | GRASP seed 01 (seed=20661135, alpha=-1.0) | start
+18:48:02.658 | WARN | GRASP seed 1: descartadas 2 piezas no factibles
+18:48:02.658 | ------------------------------
+18:48:02.658 | RESUMEN (GRASP seed 01)
+18:48:02.658 | Seed               : 20661135
+18:48:02.658 | Piezas a posicionar: 46
+18:48:02.658 | Piezas colocadas   : 16
+18:48:02.658 | % aprovechamiento  : 46.009 %
+18:48:02.658 | Área colocada      : 298,700.000
+18:48:02.658 | Área plancha       : 649,222.000
+18:48:02.658 | Área desperdiciada : 350,522.000
+18:48:02.658 | Ymax               : 561.932
+18:48:02.658 | Tiempo GRASP seed 01     : 60021 ms (60.021 s)
+18:48:02.658 | ------------------------------
+18:48:02.658 | GRASP seed 02 (seed=20661136, alpha=-1.0) | start
+18:49:02.759 | ------------------------------
+18:49:02.759 | RESUMEN (GRASP seed 02)
+18:49:02.759 | Seed               : 20661136
+18:49:02.759 | Piezas a posicionar: 46
+18:49:02.759 | Piezas colocadas   : 17
+18:49:02.759 | % aprovechamiento  : 48.966 %
+18:49:02.759 | Área colocada      : 317,900.000
+18:49:02.759 | Área plancha       : 649,222.000
+18:49:02.759 | Área desperdiciada : 331,322.000
+18:49:02.759 | Ymax               : 554.043
+18:49:02.759 | Tiempo GRASP seed 02     : 60094 ms (60.094 s)
+18:49:02.759 | ------------------------------
+18:49:02.759 | GRASP seed 03 (seed=20661137, alpha=-1.0) | start
+18:50:02.872 | WARN | GRASP seed 3: descartadas 2 piezas no factibles
+18:50:02.875 | ------------------------------
+18:50:02.875 | RESUMEN (GRASP seed 03)
+18:50:02.875 | Seed               : 20661137
+18:50:02.875 | Piezas a posicionar: 46
+18:50:02.875 | Piezas colocadas   : 16
+18:50:02.875 | % aprovechamiento  : 45.331 %
+18:50:02.875 | Área colocada      : 294,300.000
+18:50:02.875 | Área plancha       : 649,222.000
+18:50:02.875 | Área desperdiciada : 354,922.000
+18:50:02.875 | Ymax               : 567.188
+18:50:02.875 | Tiempo GRASP seed 03     : 60103 ms (60.103 s)
+18:50:02.875 | ------------------------------
+18:50:02.875 | GRASP seed 04 (seed=20661138, alpha=-1.0) | start
+18:51:02.973 | WARN | GRASP seed 4: descartadas 2 piezas no factibles
+18:51:02.973 | ------------------------------
+18:51:02.973 | RESUMEN (GRASP seed 04)
+18:51:02.973 | Seed               : 20661138
+18:51:02.973 | Piezas a posicionar: 46
+18:51:02.973 | Piezas colocadas   : 17
+18:51:02.973 | % aprovechamiento  : 46.685 %
+18:51:02.973 | Área colocada      : 303,092.000
+18:51:02.973 | Área plancha       : 649,222.000
+18:51:02.973 | Área desperdiciada : 346,130.000
+18:51:02.973 | Ymax               : 566.760
+18:51:02.973 | Tiempo GRASP seed 04     : 60098 ms (60.098 s)
+18:51:02.973 | ------------------------------
+18:51:02.973 | GRASP seed 05 (seed=20661139, alpha=-1.0) | start
+18:52:03.100 | WARN | GRASP seed 5: descartadas 2 piezas no factibles
+18:52:03.103 | ------------------------------
+18:52:03.103 | RESUMEN (GRASP seed 05)
+18:52:03.103 | Seed               : 20661139
+18:52:03.103 | Piezas a posicionar: 46
+18:52:03.103 | Piezas colocadas   : 15
+18:52:03.103 | % aprovechamiento  : 42.435 %
+18:52:03.103 | Área colocada      : 275,500.000
+18:52:03.104 | Área plancha       : 649,222.000
+18:52:03.104 | Área desperdiciada : 373,722.000
+18:52:03.104 | Ymax               : 544.562
+18:52:03.104 | Tiempo GRASP seed 05     : 60126 ms (60.126 s)
+18:52:03.104 | ------------------------------
+18:52:03.104 | GRASP seed 06 (seed=20661140, alpha=-1.0) | start
+18:53:03.208 | WARN | GRASP seed 6: descartadas 2 piezas no factibles
+18:53:03.215 | ------------------------------
+18:53:03.215 | RESUMEN (GRASP seed 06)
+18:53:03.215 | Seed               : 20661140
+18:53:03.215 | Piezas a posicionar: 46
+18:53:03.215 | Piezas colocadas   : 16
+18:53:03.216 | % aprovechamiento  : 44.098 %
+18:53:03.216 | Área colocada      : 286,292.000
+18:53:03.216 | Área plancha       : 649,222.000
+18:53:03.216 | Área desperdiciada : 362,930.000
+18:53:03.216 | Ymax               : 566.176
+18:53:03.216 | Tiempo GRASP seed 06     : 60098 ms (60.098 s)
+18:53:03.216 | ------------------------------
+18:53:03.217 | GRASP seed 07 (seed=20661141, alpha=-1.0) | start
+18:54:03.384 | WARN | GRASP seed 7: descartadas 1 piezas no factibles
+18:54:03.385 | ------------------------------
+18:54:03.386 | RESUMEN (GRASP seed 07)
+18:54:03.386 | Seed               : 20661141
+18:54:03.386 | Piezas a posicionar: 46
+18:54:03.386 | Piezas colocadas   : 16
+18:54:03.386 | % aprovechamiento  : 45.524 %
+18:54:03.395 | Área colocada      : 295,550.000
+18:54:03.395 | Área plancha       : 649,222.000
+18:54:03.395 | Área desperdiciada : 353,672.000
+18:54:03.395 | Ymax               : 531.400
+18:54:03.396 | Tiempo GRASP seed 07     : 60164 ms (60.164 s)
+18:54:03.396 | ------------------------------
+18:54:03.396 | MEMETIC | improveFromPopulation | start
+18:54:03.422 | ------------------------------
+18:54:03.422 | ==== HYBRID-MEMETIC | START ====
+18:54:03.422 | CFG | POP_SIZE=36 ELITE=4 GEN_MAX=200 K=3
+18:54:03.422 | CFG | seed=20661911 parts=7 timeLimitMs=120000
+18:54:06.783 | INIT | población=36 (seeds=8)
+18:54:10.773 | GEN 0 | bestPlaced=17 | area=317,900.000 | yMax=554.043
+18:54:33.063 | GEN 10 | bestPlaced=18 | area=331,800.000 | yMax=558.257
+18:54:48.011 | GEN 20 | bestPlaced=18 | area=331,800.000 | yMax=558.257
+18:54:59.106 | GEN 30 | bestPlaced=18 | area=331,800.000 | yMax=558.257
+18:55:13.360 | GEN 40 | bestPlaced=18 | area=331,800.000 | yMax=558.257
+18:55:23.236 | GEN 50 | bestPlaced=18 | area=331,800.000 | yMax=558.257
+18:55:30.496 | GEN 60 | bestPlaced=18 | area=331,800.000 | yMax=558.242
+18:55:37.721 | GEN 70 | bestPlaced=18 | area=331,800.000 | yMax=558.219
+18:55:44.800 | GEN 80 | bestPlaced=18 | area=331,800.000 | yMax=558.219
+18:55:52.769 | GEN 90 | bestPlaced=18 | area=331,800.000 | yMax=558.219
+18:56:03.797 | GEN 98 | bestPlaced=18 | area=331,800.000 | yMax=558.219
+18:56:03.804 | ------------------------------
+18:56:03.804 | RESUMEN (HYBRID-MEMETIC)
+18:56:03.805 | Seed               : 20661911
+18:56:03.805 | Piezas a posicionar: 7
+18:56:03.805 | Piezas colocadas   : 18
+18:56:03.805 | % aprovechamiento  : 51.107 %
+18:56:03.805 | Área colocada      : 331,800.000
+18:56:03.805 | Área plancha       : 649,222.000
+18:56:03.805 | Área desperdiciada : 317,422.000
+18:56:03.805 | Ymax               : 558.219
+18:56:03.805 | Tiempo total       : 120395 ms (120.395 s)
+18:56:03.805 | ------------------------------
+18:56:03.805 | BEST | HYB-MEM | colocadas=18 | area=331,800.000 | yMax=558.219
+18:56:03.805 | ------------------------------
+18:56:03.812 | ------------------------------
+18:56:03.812 | RESUMEN (HYB-MEM)
+18:56:03.812 | Seed               : 20661911
+18:56:03.812 | Piezas a posicionar: 46
+18:56:03.812 | Piezas colocadas   : 18
+18:56:03.812 | % aprovechamiento  : 51.107 %
+18:56:03.812 | Área colocada      : 331,800.000
+18:56:03.812 | Área plancha       : 649,222.000
+18:56:03.812 | Área desperdiciada : 317,422.000
+18:56:03.812 | Ymax               : 558.219
+18:56:03.812 | Tiempo HYB-MEM     : 120414 ms (120.414 s)
+18:56:03.812 | ------------------------------
+18:56:03.813 | ------------------------------
+18:56:03.813 | RESUMEN FINAL (HYBRID)
+18:56:03.814 | Seed               : 20661911
+18:56:03.814 | Piezas a posicionar: 46
+18:56:03.814 | Piezas colocadas   : 18
+18:56:03.816 | % aprovechamiento  : 51.107 %
+18:56:03.816 | Área colocada      : 331,800.000
+18:56:03.816 | Área plancha       : 649,222.000
+18:56:03.816 | Área desperdiciada : 317,422.000
+18:56:03.816 | Ymax               : 558.219
+18:56:03.817 | Tiempo total       : 601214 ms (601.214 s)
+18:56:03.817 | ------------------------------
+18:56:03.818 | BEST | HYB-MEM | colocadas=18 | area=331,800.000 | yMax=558.219
+18:56:03.819 | ------------------------------

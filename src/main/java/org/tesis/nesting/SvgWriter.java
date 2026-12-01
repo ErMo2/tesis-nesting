@@ -25,7 +25,7 @@ class SvgWriter {
 
         // Sheet
         sb.append("    <path d=\"").append(pathFor(sheet))
-          .append("\" fill=\"#f0f0f0\" stroke=\"#333\" stroke-width=\"1\"/>\n");
+          .append("\" fill=\"#f0f0f0\" fill-rule=\"evenodd\" stroke=\"#333\" stroke-width=\"1\"/>\n");
 
         // Piezas
         String[] fills = {"#6baed6","#74c476","#fd8d3c","#9e9ac8","#fdd0a2","#a1d99b","#9ecae1","#fdae6b"};
@@ -65,7 +65,7 @@ class SvgWriter {
     static void emitPolygon(StringBuilder sb, Polygon poly, String fill, PlacedPart meta) {
         sb.append("    <path d=\"").append(pathFor(poly))
           .append("\" fill=\"").append(fill)
-          .append("\" fill-opacity=\"0.85\" stroke=\"#111\" stroke-width=\"0.8\">\n");
+          .append("\" fill-rule=\"evenodd\" fill-opacity=\"0.85\" stroke=\"#111\" stroke-width=\"0.8\">\n");
         if (meta != null) {
             sb.append("      <title>").append(meta.id)
               .append(" | θ=").append(meta.angleDeg)

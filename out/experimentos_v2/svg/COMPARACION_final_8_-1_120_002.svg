@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400.0" height="600.0" viewBox="0.0 0.0 1400.0 600.0">
+  <rect x="0.0" y="0.0" width="1400.0" height="600.0" fill="white"/>
+  <g transform="translate(0,600.0) scale(1,-1)">
+    <path d="M 0.000 0.000 L 0.000 80.000 L 80.000 120.000 L 160.000 200.000 L 120.000 280.000 L 180.000 360.000 L 140.000 440.000 L 180.000 500.000 L 280.000 560.000 L 440.000 600.000 L 620.000 580.000 L 800.000 600.000 L 1000.000 580.000 L 1084.000 552.000 L 1083.000 552.000 L 1056.000 532.000 L 1045.000 500.000 L 1056.000 468.000 L 1083.000 448.000 L 1117.000 448.000 L 1144.000 468.000 L 1155.000 500.000 L 1144.000 532.000 L 1180.000 520.000 L 1300.000 420.000 L 1220.000 320.000 L 1350.000 240.000 L 1300.000 160.000 L 1400.000 120.000 L 1400.000 0.000 L 0.000 0.000 Z M 310.000 360.000 L 300.000 389.000 L 275.000 408.000 L 245.000 408.000 L 220.000 389.000 L 210.000 360.000 L 220.000 331.000 L 245.000 312.000 L 275.000 312.000 L 300.000 331.000 L 310.000 360.000 Z M 760.000 200.000 L 749.000 235.000 L 719.000 257.000 L 681.000 257.000 L 651.000 235.000 L 640.000 200.000 L 651.000 165.000 L 681.000 143.000 L 719.000 143.000 L 749.000 165.000 L 760.000 200.000 Z " fill="#f0f0f0" fill-rule="evenodd" stroke="#333" stroke-width="1"/>
+    <path d="M 619.547 5.049 L 767.268 31.096 L 654.325 153.341 L 619.547 5.049 Z " fill="#6baed6" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>tri_L1 | θ=10.0° | mirror=false</title>
+    </path>
+    <path d="M 950.451 6.024 L 1130.451 6.024 L 1130.451 96.024 L 1060.451 96.024 L 1060.451 166.024 L 950.451 166.024 L 950.451 6.024 Z " fill="#74c476" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>L_L1 | θ=0.0° | mirror=false</title>
+    </path>
+    <path d="M 244.549 6.045 L 244.549 186.045 L 154.549 186.045 L 154.549 116.045 L 84.549 116.045 L 84.549 6.045 L 244.549 6.045 Z " fill="#fd8d3c" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>L_L1 | θ=90.0° | mirror=false</title>
+    </path>
+    <path d="M 428.550 6.050 L 608.550 6.050 L 608.550 96.050 L 538.550 96.050 L 538.550 166.050 L 428.550 166.050 L 428.550 6.050 Z " fill="#9e9ac8" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>L_L1 | θ=0.0° | mirror=false</title>
+    </path>
+    <path d="M 256.550 186.050 L 256.550 6.050 L 346.550 6.050 L 346.550 76.050 L 416.550 76.050 L 416.550 186.050 L 256.550 186.050 Z " fill="#fdd0a2" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>L_L1 | θ=270.0° | mirror=false</title>
+    </path>
+    <path d="M 938.266 6.050 L 938.266 186.050 L 848.266 186.050 L 848.266 116.050 L 778.266 116.050 L 778.266 6.050 L 938.266 6.050 Z " fill="#a1d99b" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>L_L1 | θ=90.0° | mirror=false</title>
+    </path>
+    <path d="M 1144.375 6.830 L 1324.375 6.830 L 1324.375 96.830 L 1254.375 96.830 L 1254.375 166.830 L 1144.375 166.830 L 1144.375 6.830 Z " fill="#9ecae1" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>L_L1 | θ=0.0° | mirror=false</title>
+    </path>
+    <path d="M 777.430 172.057 L 871.400 206.259 L 816.676 356.610 L 722.707 322.408 L 777.430 172.057 Z " fill="#fdae6b" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>rect_L1 | θ=20.0° | mirror=false</title>
+    </path>
+    <path d="M 1119.831 173.781 L 1267.552 199.828 L 1154.608 322.073 L 1119.831 173.781 Z " fill="#6baed6" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>tri_L1 | θ=10.0° | mirror=false</title>
+    </path>
+    <path d="M 427.896 177.059 L 527.896 177.059 L 527.896 337.059 L 427.896 337.059 L 427.896 177.059 Z " fill="#74c476" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>rect_L1 | θ=0.0° | mirror=false</title>
+    </path>
+    <path d="M 1110.146 177.105 L 1110.146 277.105 L 950.146 277.105 L 950.146 177.105 L 1110.146 177.105 Z " fill="#fd8d3c" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>rect_L1 | θ=90.0° | mirror=false</title>
+    </path>
+    <path d="M 325.622 197.863 L 325.622 297.863 L 165.622 297.863 L 165.622 197.863 L 325.622 197.863 Z " fill="#9e9ac8" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>rect_L1 | θ=90.0° | mirror=false</title>
+    </path>
+    <path d="M 537.939 210.298 L 637.939 210.298 L 637.939 370.298 L 537.939 370.298 L 537.939 210.298 Z " fill="#fdd0a2" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>rect_L1 | θ=0.0° | mirror=false</title>
+    </path>
+    <path d="M 852.851 287.199 L 952.851 287.199 L 952.851 447.199 L 852.851 447.199 L 852.851 287.199 Z " fill="#a1d99b" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>rect_L1 | θ=0.0° | mirror=false</title>
+    </path>
+    <path d="M 1115.347 372.675 L 1047.986 437.969 L 964.389 393.782 L 980.712 301.210 L 1074.380 288.279 L 1115.347 372.675 Z " fill="#9ecae1" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>pent_L1 | θ=10.0° | mirror=false</title>
+    </path>
+    <path d="M 710.172 328.490 L 804.141 362.692 L 749.418 513.043 L 655.449 478.841 L 710.172 328.490 Z " fill="#fdae6b" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>rect_L1 | θ=20.0° | mirror=false</title>
+    </path>
+    <path d="M 381.818 347.110 L 481.818 347.110 L 481.818 507.110 L 381.818 507.110 L 381.818 347.110 Z " fill="#6baed6" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>rect_L1 | θ=0.0° | mirror=false</title>
+    </path>
+    <path d="M 493.003 381.587 L 673.003 381.587 L 643.003 481.587 L 523.003 481.587 L 493.003 381.587 Z " fill="#74c476" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>trap_L1 | θ=0.0° | mirror=false</title>
+    </path>
+    <path d="M 371.677 413.035 L 371.677 513.035 L 211.677 513.035 L 211.677 413.035 L 371.677 413.035 Z " fill="#fd8d3c" fill-rule="evenodd" fill-opacity="0.85" stroke="#111" stroke-width="0.8">
+      <title>rect_L1 | θ=90.0° | mirror=false</title>
+    </path>
+  </g>
+</svg>

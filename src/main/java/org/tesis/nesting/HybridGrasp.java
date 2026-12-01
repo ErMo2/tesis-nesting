@@ -598,14 +598,8 @@ public class HybridGrasp {
         return null;
     }
 
-    static int[] maybeAugmentAngles(int[] base, PartSpec sp){
-        if (sp.rotationStepDeg <= 5) {
-            HashSet<Integer> set = new HashSet<>();
-            for (int b : base) { set.add(norm(b)); set.add(norm(b + TWEAK_ANGLE_STEP)); set.add(norm(b - TWEAK_ANGLE_STEP)); }
-            int[] arr = new int[set.size()];
-            int i=0; for (int v : set) arr[i++] = v;
-            Arrays.sort(arr); return arr;
-        }
+    // No se permiten micro-rotaciones fuera de rotationStepDeg.
+    static int[] maybeAugmentAngles(int[] base, PartSpec sp) {
         return base;
     }
 
@@ -653,21 +647,21 @@ public class HybridGrasp {
         do{
             movedAny = false;
             for (int idx: order){
+                Envelope before = dr.placedClear.get(idx).getEnvelopeInternal();
+                double oldX = before.getMinX(), oldY = before.getMinY();
                 boolean moved = slideUntilBlocked(sheetInset, dr.placedClear, idx, Math.max(NUDGE_STEP/2.0, 0.05));
+                if (moved) {
+                    Envelope after = dr.placedClear.get(idx).getEnvelopeInternal();
+                    double dx = after.getMinX() - oldX, dy = after.getMinY() - oldY;
+                    PlacedPart physical = dr.placed.get(idx);
+                    physical.polyPlaced = GeomUtils.translate(physical.polyPlaced, dx, dy);
+                    physical.dx += dx;
+                    physical.dy += dy;
+                }
                 movedAny |= moved;
             }
             rounds++;
         } while (movedAny && rounds < 5);
-
-        for (int i=0;i<dr.placed.size();i++){
-            Geometry clear = dr.placedClear.get(i);
-            Envelope eC = clear.getEnvelopeInternal();
-            Envelope eP = dr.placed.get(i).polyPlaced.getEnvelopeInternal();
-            double dxa = eC.getMinX() - eP.getMinX();
-            double dya = eC.getMinY() - eP.getMinY();
-            dr.placed.get(i).polyPlaced = GeomUtils.translate(dr.placed.get(i).polyPlaced, dxa, dya);
-            dr.placed.get(i).dx += dxa; dr.placed.get(i).dy += dya;
-        }
 
         double minX=Double.POSITIVE_INFINITY, minY=Double.POSITIVE_INFINITY, maxX=Double.NEGATIVE_INFINITY, maxY=Double.NEGATIVE_INFINITY;
         for (Geometry cc : dr.placedClear) {

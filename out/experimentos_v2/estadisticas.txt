@@ -1,0 +1,26 @@
+RESULTADOS ESTADÍSTICOS — versión de algoritmos corregidos
+IMPORTANTE: las tres configuraciones comparten semillas y ejecución. Diseño emparejado.
+Corridas emparejadas: 30
+
+GRASP_1: media=44.861521% sd=3.002611 p_Shapiro=0.68578295
+GRASP_MULTI: media=49.338336% sd=1.902212 p_Shapiro=0.28551984
+HIBRIDO: media=51.702191% sd=1.550692 p_Shapiro=0.63566251
+
+HIBRIDO vs GRASP_1
+Diferencia media (pp) = 6.840670
+IC 95% diferencia (pp) = [5.537566, 8.143773]
+Shapiro de diferencias p = 0.91437846
+T emparejada p = 1.2849945e-11
+Wilcoxon (alternativa no paramétrica) p = 1.8626451e-09
+Levene p = 0.0033386861 (referencial)
+T de Welch p = 2.9928454e-14 (sensibilidad, NO prueba principal por apareamiento)
+
+HIBRIDO vs GRASP_MULTI
+Diferencia media (pp) = 2.363855
+IC 95% diferencia (pp) = [1.580216, 3.147494]
+Shapiro de diferencias p = 0.015798305
+T emparejada p = 1.0016355e-06
+Wilcoxon (alternativa no paramétrica) p = 5.6017619e-06
+Levene p = 0.50425597 (referencial)
+T de Welch p = 2.2365427e-06 (sensibilidad, NO prueba principal por apareamiento)
+

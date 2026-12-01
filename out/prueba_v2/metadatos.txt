@@ -1,0 +1,9 @@
+VERSION=tesis-corregida-2026-11-v1
+DATASET=C:\Users\esteb\OneDrive\Desktop\Tesis\Proyecto_Tesis_Java_Corregido_Automatizado\tesis_java_corregida\input\dataset_L.csv
+DATASET_SHA256=19037b48f0143f4d9826929123fc79a7ca49649cd12ae474cadc7798f9acdedf
+BASE_SEED=20261122
+JAVA=21.0.11
+INICIO=2026-11-22T11:52:12.599551600
+FORMATO=CSV separado por punto y coma, decimal punto
+METRICA=Área geométrica disponible de la plancha excluyendo huecos; márgenes de clearance no se restan del denominador
+MARGEN=Cada pieza se expande individualmente en clearance; dos piezas requieren la suma de márgenes

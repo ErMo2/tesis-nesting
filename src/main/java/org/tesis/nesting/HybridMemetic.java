@@ -22,6 +22,12 @@ import java.util.*;
  * el GRASP
  */
 public class HybridMemetic {
+    private static final ThreadLocal<Map<String, PartSpec>> SPECS_CONTEXT = new ThreadLocal<>();
+    private static Map<String, PartSpec> requiredSpecs() {
+        Map<String, PartSpec> m = SPECS_CONTEXT.get();
+        if (m == null) throw new IllegalStateException("Se requiere contexto de PartSpec");
+        return m;
+    }
 
     // ===================== Parámetros GA =====================
     private static final int    POP_SIZE          = 36;
@@ -71,7 +77,8 @@ public class HybridMemetic {
 
         Objects.requireNonNull(sheet, "sheet no puede ser null");
         Objects.requireNonNull(parts, "parts no puede ser null");
-
+        SPECS_CONTEXT.set(PlacementValidator.index(parts));
+        try {
         Random rnd = new Random(seed);
         long t0 = System.currentTimeMillis();
 
@@ -138,6 +145,9 @@ public class HybridMemetic {
 
             return best.solution;
         }
+        } finally {
+            SPECS_CONTEXT.remove();
+        }
     }
 
     // ===================== Inicialización =====================
@@ -173,48 +183,26 @@ public class HybridMemetic {
     }
 
     private static List<PlacedPart> sanitizeSolution(Polygon sheet, List<PlacedPart> sol) {
-        List<PlacedPart> out = new ArrayList<>();
-        Geometry acc = null;
-        for (PlacedPart p : sol) {
-            if (p == null || p.polyPlaced == null || p.polyPlaced.isEmpty()) continue;
-            if (!p.polyPlaced.within(sheet)) continue;
-            if (acc == null) {
-                acc = p.polyPlaced;
-                out.add(clonePlaced(p));
-            } else if (!p.polyPlaced.intersects(acc)) {
-                out.add(clonePlaced(p));
-                acc = UnaryUnionOp.union(Arrays.asList(acc, p.polyPlaced));
-            }
-        }
-        return out;
+        return PlacementValidator.sanitize(sheet, requiredSpecs(), sol);
     }
 
     private static List<PlacedPart> jitterVariant(Polygon sheet, List<PlacedPart> base, Random rnd) {
-        List<PlacedPart> out = new ArrayList<>(base.size());
-        Geometry acc = null;
+        List<PlacedPart> out = new ArrayList<>();
         for (PlacedPart p : base) {
             PlacedPart q = clonePlaced(p);
             for (int tries = 0; tries < 8; tries++) {
                 double dx = (rnd.nextDouble() * 2 - 1) * MUT_DX_MAX;
                 double dy = (rnd.nextDouble() * 2 - 1) * MUT_DY_MAX;
-                double drot = (rnd.nextDouble() * 2 - 1) * MUT_ROT_MAX_DEG;
-                Geometry moved = affineTransform(q.polyPlaced, dx, dy, Math.toRadians(drot));
-                if (moved == null || moved.isEmpty()) continue;
-                if (!moved.within(sheet)) continue;
-                if (acc != null && moved.intersects(acc)) continue;
-                q.polyPlaced = moved;
-                q.dx += dx; q.dy += dy; q.angleDeg += drot;
-                break;
-            }
-            if (q.polyPlaced != null && !q.polyPlaced.isEmpty() && q.polyPlaced.within(sheet)) {
-                if (acc == null) {
-                    acc = q.polyPlaced;
-                    out.add(q);
-                } else if (!q.polyPlaced.intersects(acc)) {
-                    out.add(q);
-                    acc = UnaryUnionOp.union(Arrays.asList(acc, q.polyPlaced));
+                Geometry moved = affineTransform(p.polyPlaced, dx, dy, 0);
+                PlacedPart trial = clonePlaced(p);
+                trial.polyPlaced = moved;
+                trial.dx += dx; trial.dy += dy;
+                if (PlacementValidator.canPlace(sheet, requiredSpecs(), trial, out)) {
+                    q = trial;
+                    break;
                 }
             }
+            if (PlacementValidator.canPlace(sheet, requiredSpecs(), q, out)) out.add(q);
         }
         return out;
     }
@@ -299,44 +287,32 @@ public class HybridMemetic {
 
     /** Crossover por pieza: toma la mejor variante válida de cada padre, priorizando menor Ymax incremental. */
     private static List<PlacedPart> crossover(
-            Polygon sheet,
-            List<PlacedPart> a,
-            List<PlacedPart> b,
-            Random rnd) {
-
-        Map<String, List<PlacedPart>> cand = new HashMap<>();
-        for (PlacedPart p : a) addCand(cand, p);
-        for (PlacedPart p : b) addCand(cand, p);
-
-        List<String> ids = new ArrayList<>(cand.keySet());
-        ids.sort((i1, i2) -> Integer.compare(cand.get(i2).size(), cand.get(i1).size())); // primero las que tienen más opciones
-
+            Polygon sheet, List<PlacedPart> a, List<PlacedPart> b, Random rnd) {
+        Map<String, List<PlacedPart>> candidates = new LinkedHashMap<>();
+        for (PlacedPart p : a) addCand(candidates, p);
+        for (PlacedPart p : b) addCand(candidates, p);
+        List<String> ids = new ArrayList<>(candidates.keySet());
+        Collections.shuffle(ids, rnd);
         List<PlacedPart> child = new ArrayList<>();
-        Geometry acc = null;
-
+        Map<String, PartSpec> specs = requiredSpecs();
         for (String id : ids) {
-            List<PlacedPart> opts = cand.get(id);
-            Collections.shuffle(opts, rnd);
-
-            PlacedPart best = null;
-            double bestScore = Double.POSITIVE_INFINITY;
-
-            for (PlacedPart opt : opts) {
-                if (opt == null || opt.polyPlaced == null || opt.polyPlaced.isEmpty()) continue;
-                if (!opt.polyPlaced.within(sheet)) continue;
-                if (acc != null && opt.polyPlaced.intersects(acc)) continue;
-
-                double yIf = yMaxIfAdded(child, opt);
-                if (yIf < bestScore) {
-                    bestScore = yIf;
-                    best = opt;
+            PartSpec spec = specs.get(id);
+            if (spec == null) continue;
+            List<PlacedPart> pool = new ArrayList<>(candidates.get(id));
+            Collections.shuffle(pool, rnd);
+            int added = 0;
+            while (added < Math.max(1, spec.qty)) {
+                PlacedPart best = null;
+                double bestY = Double.POSITIVE_INFINITY;
+                for (PlacedPart opt : pool) {
+                    if (!PlacementValidator.canPlace(sheet, specs, opt, child)) continue;
+                    double y = yMaxIfAdded(child, opt);
+                    if (y < bestY) { bestY = y; best = opt; }
                 }
-            }
-
-            if (best != null) {
-                PlacedPart q = clonePlaced(best);
-                child.add(q);
-                acc = (acc == null) ? q.polyPlaced : UnaryUnionOp.union(Arrays.asList(acc, q.polyPlaced));
+                if (best == null) break;
+                child.add(clonePlaced(best));
+                pool.remove(best);
+                added++;
             }
         }
         return child;
@@ -346,22 +322,21 @@ public class HybridMemetic {
         if (sol.isEmpty()) return;
         int toMut = Math.max(1, sol.size() / 6);
         Collections.shuffle(sol, rnd);
-
         for (int i = 0; i < toMut; i++) {
             PlacedPart p = sol.get(i);
-            Geometry accWithout = unionExcept(p, sol);
+            List<PlacedPart> others = new ArrayList<>(sol);
+            others.remove(p);
             for (int tries = 0; tries < 10; tries++) {
                 double dx = (rnd.nextDouble() * 2 - 1) * MUT_DX_MAX;
                 double dy = (rnd.nextDouble() * 2 - 1) * MUT_DY_MAX;
-                double drot = (rnd.nextDouble() * 2 - 1) * MUT_ROT_MAX_DEG;
-                Geometry moved = affineTransform(p.polyPlaced, dx, dy, Math.toRadians(drot));
-                if (moved == null || moved.isEmpty()) continue;
-                if (!moved.within(sheet)) continue;
-                if (accWithout != null && moved.intersects(accWithout)) continue;
-
-                p.polyPlaced = moved;
-                p.dx += dx; p.dy += dy; p.angleDeg += drot;
-                break;
+                PlacedPart proposed = clonePlaced(p);
+                proposed.polyPlaced = affineTransform(p.polyPlaced, dx, dy, 0);
+                proposed.dx += dx; proposed.dy += dy;
+                if (PlacementValidator.canPlace(sheet, requiredSpecs(), proposed, others)) {
+                    p.polyPlaced = proposed.polyPlaced;
+                    p.dx = proposed.dx; p.dy = proposed.dy;
+                    break;
+                }
             }
         }
     }
@@ -375,42 +350,22 @@ public class HybridMemetic {
             for (PlacedPart p : sol) {
                 slidePiece(sheet, p, sol, 0, -SLIDE_STEP); // hacia abajo
                 slidePiece(sheet, p, sol, -SLIDE_STEP, 0); // hacia la izquierda
-                microRotateImprove(sheet, p, sol);
+                // Las rotaciones continuas se deshabilitan: violaban rotationStepDeg.
             }
         }
     }
 
     private static void slidePiece(Polygon sheet, PlacedPart p, List<PlacedPart> sol, double stepx, double stepy) {
         if (p.polyPlaced == null || p.polyPlaced.isEmpty()) return;
+        List<PlacedPart> others = new ArrayList<>(sol);
+        others.remove(p);
         for (int k = 0; k < 50; k++) {
-            Geometry candidate = affineTransform(p.polyPlaced, stepx, stepy, 0);
-            if (candidate == null || candidate.isEmpty()) break;
-            if (!candidate.within(sheet)) break;
-            if (intersectsOthers(candidate, p, sol)) break;
-            p.polyPlaced = candidate;
-            p.dx += stepx;
-            p.dy += stepy;
-        }
-    }
-
-    private static void microRotateImprove(Polygon sheet, PlacedPart p, List<PlacedPart> sol) {
-        if (p.polyPlaced == null || p.polyPlaced.isEmpty()) return;
-        double currentY = yMax(sol);
-        double[] deltas = new double[]{Math.toRadians(ROT_STEP_DEG), Math.toRadians(-ROT_STEP_DEG)};
-        for (double drot : deltas) {
-            Geometry candidate = affineTransform(p.polyPlaced, 0, 0, drot);
-            if (candidate == null || candidate.isEmpty()) continue;
-            if (!candidate.within(sheet)) continue;
-            if (intersectsOthers(candidate, p, sol)) continue;
-            Geometry old = p.polyPlaced;
-            p.polyPlaced = candidate;
-            double newY = yMax(sol);
-            if (newY <= currentY) {
-                p.angleDeg += Math.toDegrees(drot);
-                currentY = newY;
-            } else {
-                p.polyPlaced = old;
-            }
+            PlacedPart trial = clonePlaced(p);
+            trial.polyPlaced = affineTransform(p.polyPlaced, stepx, stepy, 0);
+            trial.dx += stepx; trial.dy += stepy;
+            if (!PlacementValidator.canPlace(sheet, requiredSpecs(), trial, others)) break;
+            p.polyPlaced = trial.polyPlaced;
+            p.dx = trial.dx; p.dy = trial.dy;
         }
     }
 
